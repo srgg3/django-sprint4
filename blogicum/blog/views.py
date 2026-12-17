@@ -29,18 +29,19 @@ def index(request):
         'page_obj': paginate(request, filtered_select_posts(Post.objects))})
 
 
-def visible_post(request, post_id):
-    post = get_object_or_404(Post, pk=post_id)
-    if request.user == post.author:
-        return post
-    return get_object_or_404(filtered_select_posts(Post.objects), pk=post_id)
-
-
 def post_detail(request, post_id):
-    post = visible_post(request, post_id)
+    post = get_object_or_404(Post, pk=post_id)
+    if request.user != post.author:
+        post = get_object_or_404(
+            filtered_select_posts(Post.objects),
+            pk=post_id
+        )
+
     return render(request, 'blog/detail.html', {
-        'post': post, 'form': CommentForm(),
-        'comments': post.comments.select_related('author')})
+        'post': post,
+        'form': CommentForm(),
+        'comments': post.comments.select_related('author')
+    })
 
 
 def category_posts(request, category_slug):
@@ -105,15 +106,20 @@ def delete_post(request, post_id):
 
 @login_required
 def add_comment(request, post_id):
-    post = visible_post(request, post_id)
-    form = CommentForm(request.POST or None)
+    post = get_object_or_404(Post, pk=post_id)
+    if request.user != post.author:
+        post = get_object_or_404(
+            filtered_select_posts(Post.objects),
+            pk=post_id
+        )
+    form = CommentForm(request.POST)
     if form.is_valid():
         comment = form.save(commit=False)
         comment.author = request.user
         comment.post = post
         comment.save()
-    return redirect('blog:post_detail', post_id=post_id)
 
+    return redirect('blog:post_detail', post_id=post_id)
 
 @login_required
 def edit_comment(request, post_id, comment_id):

@@ -13,12 +13,15 @@ User = get_user_model()
 class Category(PublishedAndCreatedAt):
     # Надо исправить:
     # Все магические числа выносим в константы (не файл settings.py).
-    title = models.CharField('Заголовок', max_length=FIELDS_MAX_LENGTH)
+    title = models.CharField(
+        verbose_name='Заголовок',
+        max_length=FIELDS_MAX_LENGTH
+    )
     # Надо исправить:
     # Для всех полей нужны verbose_name на русском языке.
-    description = models.TextField('Описание')
+    description = models.TextField(verbose_name='Описание')
     slug = models.SlugField(
-        'Идентификатор',
+        verbose_name='Идентификатор',
         # Надо исправить:
         # Для полей is_published и slug нужен help_text на русском.
         help_text='Идентификатор страницы для URL; разрешены символы '
@@ -44,7 +47,10 @@ class Category(PublishedAndCreatedAt):
 
 
 class Location(PublishedAndCreatedAt):
-    name = models.CharField('Название места', max_length=FIELDS_MAX_LENGTH)
+    name = models.CharField(
+        verbose_name='Название места',
+        max_length=FIELDS_MAX_LENGTH
+    )
 
     class Meta(PublishedAndCreatedAt.Meta):
         verbose_name = 'местоположение'
@@ -55,11 +61,18 @@ class Location(PublishedAndCreatedAt):
 
 
 class Post(PublishedAndCreatedAt):
-    image = models.ImageField('Изображение', upload_to='posts/', blank=True)
-    title = models.CharField('Заголовок', max_length=FIELDS_MAX_LENGTH)
-    text = models.TextField('Текст')
+    image = models.ImageField(
+        verbose_name='Изображение',
+        upload_to='posts/',
+        blank=True
+    )
+    title = models.CharField(
+        verbose_name='Заголовок',
+        max_length=FIELDS_MAX_LENGTH
+    )
+    text = models.TextField(verbose_name='Текст')
     pub_date = models.DateTimeField(
-        'Дата и время публикации',
+        verbose_name='Дата и время публикации',
         # Надо исправить:
         # Для поля pub_date нужен help_text на русском.
         help_text='Если установить дату и время в будущем — '
@@ -113,11 +126,22 @@ class Post(PublishedAndCreatedAt):
 
 
 class Comment(models.Model):
-    post = models.ForeignKey(Post, on_delete=models.CASCADE,
-                             related_name='comments')
-    author = models.ForeignKey(User, on_delete=models.CASCADE)
-    text = models.TextField('Текст комментария')
-    created_at = models.DateTimeField('Дата создания', auto_now_add=True)
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name='comments',
+        verbose_name='Публикация'
+    )
+    author = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        verbose_name='Автор комментария'
+    )
+    text = models.TextField(verbose_name='Текст комментария')
+    created_at = models.DateTimeField(
+        verbose_name='Дата создания',
+        auto_now_add=True
+    )
 
     class Meta:
         ordering = ('created_at', 'id')
