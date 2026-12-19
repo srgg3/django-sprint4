@@ -38,6 +38,7 @@ class Category(PublishedAndCreatedAt):
         # на русском языке.
         verbose_name = 'категория'
         verbose_name_plural = 'Категории'
+        ordering = ('created_at', )
 
     # Можно лучше:
     # Так как длина этого поля может быть большой, лучше его срезать
@@ -55,6 +56,7 @@ class Location(PublishedAndCreatedAt):
     class Meta(PublishedAndCreatedAt.Meta):
         verbose_name = 'местоположение'
         verbose_name_plural = 'Местоположения'
+        ordering = ('created_at', )
 
     def __str__(self) -> str:
         return self.name[:STR_LENGTH]
@@ -119,7 +121,7 @@ class Post(PublishedAndCreatedAt):
         verbose_name_plural = 'Публикации'
         # Надо исправить:
         # Убираем сортировку из вью в модель.
-        ordering = ('-pub_date', )
+        ordering = ('-pub_date', '-id')
 
     def __str__(self) -> str:
         return self.title[:STR_LENGTH]

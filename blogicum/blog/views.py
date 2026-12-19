@@ -9,10 +9,12 @@ from core.constants import POSTS_BY_PAGE
 from .forms import CommentForm, PostForm, ProfileForm
 from .models import Category, Comment, Post
 
+User = get_user_model()
+
 
 def select_posts(posts):
     return posts.select_related('author', 'category', 'location').annotate(
-        comment_count=Count('comments')).order_by('-pub_date', '-id')
+        comment_count=Count('comments')).order_by(*Post._meta.ordering)
 
 
 def filtered_select_posts(posts):
@@ -53,7 +55,7 @@ def category_posts(request, category_slug):
 
 
 def profile(request, username):
-    user = get_object_or_404(get_user_model(), username=username)
+    user = get_object_or_404(User, username=username)
     posts = (select_posts(user.posts) if request.user == user
              else filtered_select_posts(user.posts))
     return render(request, 'blog/profile.html', {
@@ -120,6 +122,7 @@ def add_comment(request, post_id):
         comment.save()
 
     return redirect('blog:post_detail', post_id=post_id)
+
 
 @login_required
 def edit_comment(request, post_id, comment_id):
